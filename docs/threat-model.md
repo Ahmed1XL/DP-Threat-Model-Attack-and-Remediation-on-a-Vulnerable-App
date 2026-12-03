@@ -24,7 +24,7 @@ _Diagram: browser → Express API → SQLite / MarsDB / file system._
 | T1 | | | | | | |
 
 ## 5. Scan findings
-Summarise `scans/zap/` and `scans/nmap/` here, and link the raw files.
+Summarise `scans/zap/` here, and link the raw files.
 
 ## 6. Risk treatment
 For each threat: reduce / avoid / transfer / accept, the patch, the course technique, and the residual risk after the patch.

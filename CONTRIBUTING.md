@@ -1,5 +1,7 @@
 # How we work
 
+> Full step-by-step guide: [docs/WORKFLOW.md](docs/WORKFLOW.md). This page is the short version.
+
 ## 1. Get the code
 
 ```powershell

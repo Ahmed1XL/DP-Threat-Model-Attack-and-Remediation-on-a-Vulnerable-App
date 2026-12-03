@@ -6,7 +6,7 @@
 ## Goal
 
 1. Run Juice Shop in Docker, built from this repo's source.
-2. Scan it with **OWASP ZAP** and **Nmap**, and keep the raw output.
+2. Scan it with **OWASP ZAP**, and keep the raw output.
 3. Exploit and patch at least **3 × 3★, 3 × 4★ and 3 × 5★** challenges.
 4. Each fix uses **at least one or two techniques from the course** (see [docs/course-techniques.md](docs/course-techniques.md)). Outside fixes, such as parameterized queries or a WAF rule, may be added.
 5. Take **one finding end to end**: exploit with proof, patch, then show the same exploit failing (live demo).
@@ -17,9 +17,9 @@
 | Path | What it holds |
 |------|---------------|
 | `/` (root) | Juice Shop v20.5.0 source. Patches are made **here**. The original README is [JUICE-SHOP-README.md](JUICE-SHOP-README.md). |
-| `docker-compose.project.yml` | Vulnerable app (port 3000), patched app (port 3001), ZAP and Nmap |
+| `docker-compose.project.yml` | Vulnerable app (port 3000), patched app (port 3001), ZAP |
 | `docs/` | Threat model, challenge tracker, course techniques, runbook |
-| `scans/zap/`, `scans/nmap/` | Raw scanner output (commit it as is) |
+| `scans/zap/` | Raw ZAP reports (commit them as they are) |
 | `evidence/<challenge>/` | Screenshots, request/response logs, recordings: before and after the patch |
 | `waf/` | WAF rules (if used) |
 
@@ -31,9 +31,9 @@ Requires Docker Desktop.
 # vulnerable (official image) on http://localhost:3000, patched (built from this repo) on http://localhost:3001
 docker compose -f docker-compose.project.yml up -d --build
 
-# scans (raw output lands in scans/)
+# ZAP scan (set the target and report name first; see docs/WORKFLOW.md)
+$env:ZAP_TARGET = "juice-shop-vulnerable"; $env:ZAP_NAME = "baseline"
 docker compose -f docker-compose.project.yml --profile scan run --rm zap
-docker compose -f docker-compose.project.yml --profile scan run --rm nmap
 
 # stop everything
 docker compose -f docker-compose.project.yml down
@@ -41,7 +41,9 @@ docker compose -f docker-compose.project.yml down
 
 ## Team workflow
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before you start. In short:
+**Step-by-step guide: [docs/WORKFLOW.md](docs/WORKFLOW.md)** (setup → ZAP before → fix → verify → ZAP after → push → PR).
+
+Rules ([CONTRIBUTING.md](CONTRIBUTING.md)):
 
 - `main` is **protected**: nobody pushes to it directly. Every change goes through a pull request approved by the repo owner.
 - Create **your own branch** from `main` (e.g. `yourname/sqli-login`).

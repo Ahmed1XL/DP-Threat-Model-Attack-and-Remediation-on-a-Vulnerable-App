@@ -1,9 +1,12 @@
-# Project environment: vulnerable vs. patched Juice Shop + scanners
-#   docker compose -f docker-compose.project.yml up -d --build
-#   docker compose -f docker-compose.project.yml --profile scan run --rm zap
-#   docker compose -f docker-compose.project.yml --profile scan run --rm nmap
+# Project environment: vulnerable vs. patched Juice Shop + OWASP ZAP
+#
+#   Start both apps:      docker compose -f docker-compose.project.yml up -d --build
+#   Rebuild patched only: docker compose -f docker-compose.project.yml up -d --build juice-shop-patched
+#   ZAP scan:             see docs/WORKFLOW.md (set ZAP_TARGET and ZAP_NAME first)
+#   Stop everything:      docker compose -f docker-compose.project.yml down
 
 services:
+  # Original, untouched Juice Shop (the "before"). Never changes.
   juice-shop-vulnerable:
     image: bkimminich/juice-shop:v20.5.0
     container_name: juice-shop-vulnerable
@@ -11,6 +14,8 @@ services:
       - "3000:3000"
     networks: [lab]
 
+  # Built from YOUR local folder / checked-out branch (the "after").
+  # Rebuild it after every code change.
   juice-shop-patched:
     build:
       context: .
@@ -21,28 +26,19 @@ services:
       - "3001:3000"
     networks: [lab]
 
-  # OWASP ZAP baseline scan of the vulnerable app. Reports go to scans/zap/
-  # For a deeper scan replace zap-baseline.py with zap-full-scan.py
+  # OWASP ZAP baseline scan. Runs once, then exits. Both apps must already be running.
+  #   ZAP_TARGET = juice-shop-vulnerable (default) or juice-shop-patched
+  #   ZAP_NAME   = report file name, e.g. login-sqli-before / login-sqli-after
+  # Reports go to scans/zap/<ZAP_NAME>.html / .json / .xml
   zap:
     image: zaproxy/zap-stable
     profiles: [scan]
-    depends_on: [juice-shop-vulnerable]
     user: root
     volumes:
       - ./scans/zap:/zap/wrk:rw
     command: >
-      zap-baseline.py -t http://juice-shop-vulnerable:3000
-      -r zap-report.html -J zap-report.json -x zap-report.xml -I
-    networks: [lab]
-
-  # Nmap service/version scan. Raw output (-oA) goes to scans/nmap/
-  nmap:
-    image: instrumentisto/nmap
-    profiles: [scan]
-    depends_on: [juice-shop-vulnerable]
-    volumes:
-      - ./scans/nmap:/out:rw
-    command: -sV -sC -p- -T4 -oA /out/nmap-juice-shop juice-shop-vulnerable
+      zap-baseline.py -t http://${ZAP_TARGET:-juice-shop-vulnerable}:3000
+      -r ${ZAP_NAME:-baseline}.html -J ${ZAP_NAME:-baseline}.json -x ${ZAP_NAME:-baseline}.xml -I
     networks: [lab]
 
 networks:
