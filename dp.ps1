@@ -1,9 +1,9 @@
 # Project helper for PowerShell. Same commands as dp.sh.
 #
-#   .\dp.ps1 setup                 first time: download everything, build, start both apps
+#   .\dp.ps1 setup                 first time: download Juice Shop, build, start both apps (no ZAP)
 #   .\dp.ps1 start                 start both apps (no rebuild)
 #   .\dp.ps1 rebuild               rebuild + restart ONLY the patched app (after code changes)
-#   .\dp.ps1 scan original <name>  ZAP scan of the original app (3000) -> scans/zap/<name>.*
+#   .\dp.ps1 scan original <name>  ZAP scan of the original app (3000) -> scans/zap/<name>.* (downloads ZAP the first time)
 #   .\dp.ps1 scan patched  <name>  ZAP scan of your patched app (3001) -> scans/zap/<name>.*
 #   .\dp.ps1 status                show what is running
 #   .\dp.ps1 logs                  last log lines of the patched app
@@ -83,9 +83,8 @@ switch ($Command) {
   "setup" {
     Say "1/5 Checking tools"; Test-Tools; Start-DockerEngine
     Say "2/5 Checking ports"; Test-Ports
-    Say "3/5 Downloading images (Juice Shop + ZAP; ZAP is ~1-2 GB the first time)"
+    Say "3/5 Downloading the original Juice Shop image"
     docker @Compose pull juice-shop-vulnerable; if ($LASTEXITCODE -ne 0) { Die "Could not download Juice Shop." }
-    docker @Compose --profile scan pull zap;    if ($LASTEXITCODE -ne 0) { Die "Could not download ZAP." }
     Say "4/5 Building the patched app from source (first time: 5-15 min)"
     docker @Compose build juice-shop-patched;   if ($LASTEXITCODE -ne 0) { Die "Build failed. Read the error above." }
     Say "5/5 Starting both apps"; Invoke-Start
@@ -103,7 +102,7 @@ switch ($Command) {
     if (-not $target) { Die "Usage: .\dp.ps1 scan original|patched <report-name>   e.g. .\dp.ps1 scan original login-sqli-before" }
     if (-not $Name)   { Die "Give the report a name, e.g. .\dp.ps1 scan $Which login-sqli-before" }
     Start-DockerEngine
-    Say "ZAP baseline scan of the $Which app -> scans/zap/$Name.html/.json/.xml"
+    Say "ZAP baseline scan of the $Which app -> scans/zap/$Name.html/.json/.xml (first scan downloads ZAP, ~1-2 GB)"
     $env:ZAP_TARGET = $target; $env:ZAP_NAME = $Name
     docker @Compose --profile scan run --rm zap
     Remove-Item Env:ZAP_TARGET, Env:ZAP_NAME -ErrorAction SilentlyContinue

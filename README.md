@@ -29,10 +29,10 @@ Requires Git and Docker Desktop. Run these in the VS Code terminal, in the proje
 
 | Task | Git Bash | PowerShell |
 |------|----------|------------|
-| **First time**: download Juice Shop + ZAP, build, start both apps | `./dp.sh setup` | `.\dp.ps1 setup` |
+| **First time**: download Juice Shop, build, start both apps | `./dp.sh setup` | `.\dp.ps1 setup` |
 | Start both apps | `./dp.sh start` | `.\dp.ps1 start` |
 | Rebuild the patched app after code changes | `./dp.sh rebuild` | `.\dp.ps1 rebuild` |
-| ZAP scan of the original app (3000) | `./dp.sh scan original login-sqli-before` | `.\dp.ps1 scan original login-sqli-before` |
+| ZAP scan of the original app (3000); the first scan downloads ZAP (~1-2 GB) | `./dp.sh scan original login-sqli-before` | `.\dp.ps1 scan original login-sqli-before` |
 | ZAP scan of your patched app (3001) | `./dp.sh scan patched login-sqli-after` | `.\dp.ps1 scan patched login-sqli-after` |
 | What is running | `./dp.sh status` | `.\dp.ps1 status` |
 | Patched app logs | `./dp.sh logs` | `.\dp.ps1 logs` |
@@ -40,7 +40,7 @@ Requires Git and Docker Desktop. Run these in the VS Code terminal, in the proje
 
 - Original (vulnerable): http://localhost:3000
 - Patched (your branch): http://localhost:3001
-- `setup` checks Docker (and starts it if needed), frees ports 3000/3001 (it asks first), downloads everything, and opens both apps in the browser.
+- `setup` checks Docker (and starts it if needed), frees ports 3000/3001 (it asks first), downloads and builds Juice Shop, and opens both apps in the browser. ZAP is not downloaded until you run your first scan.
 - If PowerShell blocks the script, run this once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
 ## Team workflow

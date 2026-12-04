@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Project helper: one command per task. Works in Git Bash (Windows), macOS and Linux.
 #
-#   ./dp.sh setup                 first time: download everything, build, start both apps
+#   ./dp.sh setup                 first time: download Juice Shop, build, start both apps (no ZAP)
 #   ./dp.sh start                 start both apps (no rebuild)
 #   ./dp.sh rebuild               rebuild + restart ONLY the patched app (after code changes)
-#   ./dp.sh scan original <name>  ZAP scan of the original app (3000) -> scans/zap/<name>.*
+#   ./dp.sh scan original <name>  ZAP scan of the original app (3000) -> scans/zap/<name>.* (downloads ZAP the first time)
 #   ./dp.sh scan patched  <name>  ZAP scan of your patched app (3001) -> scans/zap/<name>.*
 #   ./dp.sh status                show what is running
 #   ./dp.sh logs                  last log lines of the patched app
@@ -76,9 +76,8 @@ open_browser() {
 cmd_setup() {
   say "1/5 Checking tools";            check_tools; ensure_docker
   say "2/5 Checking ports";            check_ports
-  say "3/5 Downloading images (Juice Shop + ZAP; ZAP is ~1-2 GB the first time)"
+  say "3/5 Downloading the original Juice Shop image"
   "${COMPOSE[@]}" pull juice-shop-vulnerable || die "Could not download Juice Shop."
-  "${COMPOSE[@]}" --profile scan pull zap    || die "Could not download ZAP."
   say "4/5 Building the patched app from source (first time: 5-15 min)"
   "${COMPOSE[@]}" build juice-shop-patched   || die "Build failed. Read the error above."
   say "5/5 Starting both apps";        cmd_start
@@ -111,7 +110,7 @@ cmd_scan() {
   esac
   [ -n "$name" ] || die "Give the report a name, e.g. ./dp.sh scan $which login-sqli-$([ "$which" = original ] && echo before || echo after)"
   ensure_docker
-  say "ZAP baseline scan of the $which app -> scans/zap/$name.html/.json/.xml"
+  say "ZAP baseline scan of the $which app -> scans/zap/$name.html/.json/.xml (first scan downloads ZAP, ~1-2 GB)"
   ZAP_TARGET="$target" ZAP_NAME="$name" "${COMPOSE[@]}" --profile scan run --rm zap
   [ -f "scans/zap/$name.html" ] && { ok "Report: scans/zap/$name.html"; open_browser "scans\\zap\\$name.html"; } \
                                 || warn "No report was written. Are both apps running? (./dp.sh status)"
