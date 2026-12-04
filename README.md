@@ -23,21 +23,25 @@
 | `evidence/<challenge>/` | Screenshots, request/response logs, recordings: before and after the patch |
 | `waf/` | WAF rules (if used) |
 
-## Quick start
+## Quick start (one command)
 
-Requires Docker Desktop.
+Requires Git and Docker Desktop. Run these in the VS Code terminal, in the project folder.
 
-```powershell
-# vulnerable (official image) on http://localhost:3000, patched (built from this repo) on http://localhost:3001
-docker compose -f docker-compose.project.yml up -d --build
+| Task | Git Bash | PowerShell |
+|------|----------|------------|
+| **First time**: download Juice Shop + ZAP, build, start both apps | `./dp.sh setup` | `.\dp.ps1 setup` |
+| Start both apps | `./dp.sh start` | `.\dp.ps1 start` |
+| Rebuild the patched app after code changes | `./dp.sh rebuild` | `.\dp.ps1 rebuild` |
+| ZAP scan of the original app (3000) | `./dp.sh scan original login-sqli-before` | `.\dp.ps1 scan original login-sqli-before` |
+| ZAP scan of your patched app (3001) | `./dp.sh scan patched login-sqli-after` | `.\dp.ps1 scan patched login-sqli-after` |
+| What is running | `./dp.sh status` | `.\dp.ps1 status` |
+| Patched app logs | `./dp.sh logs` | `.\dp.ps1 logs` |
+| Stop everything | `./dp.sh stop` | `.\dp.ps1 stop` |
 
-# ZAP scan (set the target and report name first; see docs/WORKFLOW.md)
-$env:ZAP_TARGET = "juice-shop-vulnerable"; $env:ZAP_NAME = "baseline"
-docker compose -f docker-compose.project.yml --profile scan run --rm zap
-
-# stop everything
-docker compose -f docker-compose.project.yml down
-```
+- Original (vulnerable): http://localhost:3000
+- Patched (your branch): http://localhost:3001
+- `setup` checks Docker (and starts it if needed), frees ports 3000/3001 (it asks first), downloads everything, and opens both apps in the browser.
+- If PowerShell blocks the script, run this once: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`
 
 ## Team workflow
 

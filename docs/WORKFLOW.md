@@ -5,6 +5,18 @@ Follow this for **each challenge** you fix. All commands are for **PowerShell**,
 - **3000** = original Juice Shop (never changes, "before")
 - **3001** = built from **your** branch ("after")
 
+> **Shortcut:** a helper script does all the Docker and ZAP steps for you.
+>
+> | Step | Git Bash | PowerShell |
+> |------|----------|------------|
+> | B4 (first time) | `./dp.sh setup` | `.\dp.ps1 setup` |
+> | B4 (other days) | `./dp.sh start` | `.\dp.ps1 start` |
+> | C2 / E3 (ZAP) | `./dp.sh scan original <name>` / `./dp.sh scan patched <name>` | `.\dp.ps1 scan original <name>` / `.\dp.ps1 scan patched <name>` |
+> | D3 (rebuild) | `./dp.sh rebuild` | `.\dp.ps1 rebuild` |
+> | Stop | `./dp.sh stop` | `.\dp.ps1 stop` |
+>
+> The manual commands below still work if you prefer them.
+
 ---
 
 ## Part A: one-time setup (first day only)

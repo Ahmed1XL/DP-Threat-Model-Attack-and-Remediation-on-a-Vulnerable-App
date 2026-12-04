@@ -1,2 +1,5 @@
 # Handle line endings for .junie directory
 .junie/** text eol=lf
+
+# Project scripts must keep Unix line endings
+*.sh text eol=lf

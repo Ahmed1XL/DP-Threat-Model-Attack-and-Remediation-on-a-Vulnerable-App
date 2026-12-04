@@ -70,3 +70,6 @@ config/*.yml
 # Misc
 .playwright-mcp/
 cypress/screenshots/
+
+# ZAP automation plan (generated on every scan)
+scans/zap/zap.yaml
