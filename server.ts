@@ -352,15 +352,23 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   })
 
   /* HTTP request logging */
+  const privateLogDir = path.resolve('logs')
+  fs.mkdirSync(privateLogDir, { recursive: true, mode: 0o700 })
+  fs.chmodSync(privateLogDir, 0o700)
+
   const accessLogStream = getStream({
-    filename: path.resolve('logs/access.log.%DATE%'),
+    filename: path.join(privateLogDir, 'access.log.%DATE%'),
     date_format: 'YYYY-MM-DD',
-    audit_file: 'logs/audit.json',
+    audit_file: path.join(privateLogDir, 'audit.json'),
     frequency: 'daily',
     verbose: false,
-    max_logs: '2d'
+    max_logs: '2d',
+    file_options: { flags: 'a', mode: 0o600 }
   })
-  app.use(morgan('combined', { stream: accessLogStream }))
+
+  app.use(morgan(':date[iso] :method :status :response-time', {
+    stream: accessLogStream
+  }))
 
   // vuln-code-snippet start resetPasswordMortyChallenge
   /* Rate limiting */
