@@ -5,8 +5,6 @@
 
 import path from 'node:path'
 import { type Request, type Response, type NextFunction } from 'express'
-
-import * as security from '../lib/insecurity'
 import { challenges } from '../data/datacache'
 import * as challengeUtils from '../lib/challengeUtils'
 
@@ -14,6 +12,10 @@ export function servePublicFiles () {
   return ({ params, query }: Request, res: Response, next: NextFunction) => {
     const file = params.file
 
+    if (file.includes('\0') || /%(?:25)*00/i.test(file)) {
+      res.status(400).send('Invalid filename')
+      return
+    }
     if (!file.includes('/')) {
       verify(file, res, next)
     } else {
@@ -24,7 +26,7 @@ export function servePublicFiles () {
 
   function verify (file: string, res: Response, next: NextFunction) {
     if (file && (endsWithAllowlistedFileType(file) || (file === 'incident-support.kdbx'))) {
-      file = security.cutOffPoisonNullByte(file)
+
 
       challengeUtils.solveIf(challenges.directoryListingChallenge, () => { return file.toLowerCase() === 'acquisitions.md' })
       verifySuccessfulPoisonNullByteExploit(file)
