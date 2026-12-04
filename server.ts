@@ -352,7 +352,7 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   })
 
   /* HTTP request logging */
-  const privateLogDir = path.resolve('private', 'access-logs')
+  const privateLogDir = path.resolve('logs')
   fs.mkdirSync(privateLogDir, { recursive: true, mode: 0o700 })
   fs.chmodSync(privateLogDir, 0o700)
 
