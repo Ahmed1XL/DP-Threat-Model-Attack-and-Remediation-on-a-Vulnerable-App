@@ -13,6 +13,7 @@ import { UserModel } from '../models/user'
 import * as models from '../models/index'
 import { type User } from '../data/types'
 import * as utils from '../lib/utils'
+import logger from '../lib/logger'
 
 // vuln-code-snippet start loginAdminChallenge loginBenderChallenge loginJimChallenge
 export function login () {
@@ -30,8 +31,21 @@ export function login () {
   }
 
   return (req: Request, res: Response, next: NextFunction) => {
-    verifyPreLoginChallenges(req) // vuln-code-snippet hide-line
-    models.sequelize.query(`SELECT * FROM Users WHERE email = '${req.body.email || ''}' AND password = '${security.hash(req.body.password || '')}' AND deletedAt IS NULL`, { model: UserModel, plain: true }) // vuln-code-snippet vuln-line loginAdminChallenge loginBenderChallenge loginJimChallenge
+      function maskEmail (email: string) {
+      if (!email || !email.includes('@')) return 'unknown'
+      const [name, domain] = email.split('@')
+      return name.charAt(0) + '***@' + domain
+    }
+
+    verifyPreLoginChallenges(req) 
+        models.sequelize.query('SELECT * FROM Users WHERE email = :email AND password = :password AND deletedAt IS NULL', {
+      model: UserModel,
+      plain: true,
+      replacements: {
+        email: req.body.email || '',
+        password: security.hash(req.body.password || '')
+      }
+    })
       .then((authenticatedUser) => { // vuln-code-snippet neutral-line loginAdminChallenge loginBenderChallenge loginJimChallenge
         const user = utils.queryResultToJson(authenticatedUser)
         if (user.data?.id && user.data.totpSecret !== '') {
@@ -47,6 +61,7 @@ export function login () {
         } else if (user.data?.id) {
           afterLogin(user.data, res, next)
         } else {
+         logger.warn('Failed login attempt for ' + maskEmail(req.body.email || ''))
           res.status(401).send(res.__('Invalid email or password.'))
         }
       }).catch((error: Error) => {
