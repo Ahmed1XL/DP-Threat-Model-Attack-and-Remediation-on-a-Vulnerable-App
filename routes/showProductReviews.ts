@@ -36,13 +36,25 @@ export function showProductReviews () {
     db.reviewsCollection.find({ $where: 'this.product == ' + id }).then((reviews: Review[]) => {
       const t1 = new Date().getTime()
       challengeUtils.solveIf(challenges.noSqlCommandChallenge, () => { return (t1 - t0) > 2000 })
+      
+      
       const user = security.authenticatedUsers.from(req)
-      for (let i = 0; i < reviews.length; i++) {
-        if (user === undefined || reviews[i].likedBy.includes(user.data.email)) {
-          reviews[i].liked = true
-        }
-      }
-      res.json(utils.queryResultToJson(reviews))
+
+      const safeReviews = reviews.map(review => ({
+        ...review,
+
+        isOwnReview: user !== undefined &&
+          review.author === user.data.email,
+
+        liked: user === undefined ||
+          review.likedBy.includes(user.data.email),
+
+        author: review.author.charAt(0) + '***@***.***',
+
+        likedBy: undefined
+      }))
+
+      res.json(utils.queryResultToJson(safeReviews))
     }, () => {
       res.status(400).json({ error: 'Wrong Params' })
     })

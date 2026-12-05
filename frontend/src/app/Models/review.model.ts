@@ -7,6 +7,7 @@ export interface Review {
   _id: string
   message: string
   author: string
+  isOwnReview?: boolean
   likesCount?: number
   liked?: boolean
   likedBy?: string[]
