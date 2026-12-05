@@ -30,7 +30,9 @@ export function dataExport () {
         }
 
         try {
-          orders = await db.ordersCollection.find({ email: updatedEmail })
+                   const ownOrderPrefix = security.hash(email).slice(0, 4)
+          orders = (await db.ordersCollection.find({ email: updatedEmail }))
+            .filter((order: { orderId: string }) => order.orderId.split('-')[0] === ownOrderPrefix)
         } catch (error) {
           next(new Error(`Error retrieving orders for ${updatedEmail}`))
           return
