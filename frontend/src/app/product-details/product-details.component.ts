@@ -128,7 +128,7 @@ export class ProductDetailsComponent implements OnInit {
   }
 
   isOwnReview (review: Review): boolean {
-    return !!this.isLoggedIn() && this.author() !== 'Anonymous' && review.author === this.author()
+    return !!this.isLoggedIn() && review.isOwnReview === true
   }
 
   isLikePending (reviewId: string): boolean {
