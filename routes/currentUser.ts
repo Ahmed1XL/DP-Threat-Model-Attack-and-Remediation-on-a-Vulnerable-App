@@ -24,14 +24,24 @@ export function retrieveLoggedInUser () {
 
         let baseUser: any = {}
 
-        if (requestedFields.length > 0) {
-          // When fields are specified, return only those fields
-          for (const field of requestedFields) {
-            if (user?.data[field as keyof typeof user.data] !== undefined) {
-              baseUser[field] = user?.data[field as keyof typeof user.data]
-            }
+      const allowedFields = [
+        'id',
+        'email',
+        'lastLoginIp',
+        'profileImage'
+      ]
+
+      if (requestedFields.length > 0) {
+        for (const field of requestedFields) {
+          if (
+            allowedFields.includes(field) && user?.data[field as keyof typeof user.data] !== undefined
+          ) {
+            baseUser[field] = user?.data[field as keyof typeof user.data]
           }
-        } else {
+        }
+      } 
+      
+      else {
           // If no fields parameter, return standard fields (not password field)
           baseUser = {
             id: user?.data?.id,
@@ -51,11 +61,13 @@ export function retrieveLoggedInUser () {
     // Solve passwordHashLeakChallenge when password field is included in response
     challengeUtils.solveIf(challenges.passwordHashLeakChallenge, () => response?.user?.password)
 
-    if (req.query.callback === undefined) {
-      res.json(response)
-    } else {
-      challengeUtils.solveIf(challenges.emailLeakChallenge, () => { return true })
-      res.jsonp(response)
+    if (req.query.callback !== undefined) {
+      res.status(400).json({
+        error: 'JSONP callbacks are not allowed'
+      })
+      return
     }
+    res.json(response)
+
   }
 }
