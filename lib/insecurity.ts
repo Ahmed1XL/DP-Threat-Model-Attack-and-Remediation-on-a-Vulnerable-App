@@ -41,6 +41,34 @@ interface IAuthenticatedUsers {
 export const hash = (data: string) => crypto.createHash('md5').update(data).digest('hex')
 export const hmac = (data: string) => crypto.createHmac('sha256', 'pa4qacea4VK9t9nGv7yZtwmj').update(data).digest('hex')
 
+
+const totpKey = crypto.createHash('sha256')
+  .update(process.env.TOTP_SECRET_KEY ?? 'juice-shop-totp-at-rest-key-v1')
+  .digest()
+
+export const encryptTotpSecret = (plain: string) => {
+  if (!plain) return ''
+  const iv = crypto.randomBytes(12)                       
+  const cipher = crypto.createCipheriv('aes-256-gcm', totpKey, iv)
+  const encrypted = Buffer.concat([cipher.update(plain, 'utf8'), cipher.final()])
+  const tag = cipher.getAuthTag()                         
+  return 'v1:' + Buffer.concat([iv, tag, encrypted]).toString('base64')  
+}
+
+export const decryptTotpSecret = (stored: string) => {
+  if (!stored) return ''
+  if (!stored.startsWith('v1:')) return stored       
+  const raw = Buffer.from(stored.slice(3), 'base64')
+  const iv = raw.subarray(0, 12)
+  const tag = raw.subarray(12, 28)
+  const data = raw.subarray(28)
+  const decipher = crypto.createDecipheriv('aes-256-gcm', totpKey, iv)
+  decipher.setAuthTag(tag)
+  return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8')
+}
+
+
+
 export const cutOffPoisonNullByte = (str: string) => {
   const nullByte = '%00'
   if (str.includes(nullByte)) {
