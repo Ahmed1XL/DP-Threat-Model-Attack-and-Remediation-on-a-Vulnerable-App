@@ -7,10 +7,8 @@ import { describe, it, before } from 'node:test'
 import assert from 'node:assert/strict'
 import request from 'supertest'
 import type { Express } from 'express'
-import config from 'config'
 import { createTestApp } from './helpers/setup'
 import { login } from './helpers/auth'
-import { type Product } from '../../data/types'
 import { challenges } from '../../data/datacache'
 import * as db from '../../data/mongodb'
 import * as security from '../../lib/insecurity'
@@ -84,7 +82,7 @@ void describe('/rest/products/reviews', () => {
       })
     assert.equal(res.status, 200)
     assert.ok(res.headers['content-type']?.includes('application/json'))
-    assert.equal(typeof res.body.modified, 'number')
+    assert.equal(res.body.modified, 1)
     assert.ok(Array.isArray(res.body.original))
     assert.ok(Array.isArray(res.body.updated))
   })
@@ -192,21 +190,20 @@ void describe('/rest/products/reviews', () => {
     assert.equal(res.status, 200)
   })
 
-  void it('PATCH multiple product review via injection', async () => {
-    const totalReviews = config.get<Product[]>('products').reduce((sum: number, { reviews = [] }: any) => sum + reviews.length, 1)
+  void it('PATCH rejects an invalid review ID without changing product reviews', async () => {
+    const before = await request(app).get('/rest/products/1/reviews')
+    assert.equal(before.status, 200)
+    assert.ok(Array.isArray(before.body.data) && before.body.data.length > 0)
 
     const res = await request(app)
       .patch('/rest/products/reviews')
       .set(authHeader)
-      .send({
-        id: { $ne: -1 },
-        message: 'trololololololololololololololololololololololololololol'
-      })
-    assert.equal(res.status, 200)
-    assert.ok(res.headers['content-type']?.includes('application/json'))
-    assert.equal(typeof res.body.modified, 'number')
-    assert.ok(Array.isArray(res.body.original))
-    assert.ok(Array.isArray(res.body.updated))
-    assert.equal(res.body.modified, totalReviews)
+      .send({ id: [reviewId], message: 'Should not be saved' })
+    assert.equal(res.status, 400)
+    assert.equal(res.body.error, 'Invalid review ID or message.')
+
+    const after = await request(app).get('/rest/products/1/reviews')
+    assert.equal(after.status, 200)
+    assert.deepEqual(after.body.data, before.body.data)
   })
 })
